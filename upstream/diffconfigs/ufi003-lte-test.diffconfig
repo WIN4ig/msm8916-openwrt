@@ -1,0 +1,10 @@
+CONFIG_TARGET_msm89xx=y
+CONFIG_TARGET_msm89xx_msm8916=y
+CONFIG_TARGET_msm89xx_msm8916_DEVICE_thwc_ufi003=y
+CONFIG_TARGET_ROOTFS_INITRAMFS=y
+CONFIG_PACKAGE_qrtr-utils=y
+CONFIG_PACKAGE_rmtfs=y
+CONFIG_PACKAGE_modemmanager=y
+CONFIG_PACKAGE_qmi-utils=y
+CONFIG_PACKAGE_luci=y
+CONFIG_PACKAGE_luci-proto-modemmanager=y
