@@ -152,24 +152,29 @@ jobs:
           ./scripts/feeds update -a
           ./scripts/feeds install -a
 
-      - name: Configure target and refresh kernel config-6.12
+      - name: Configure target
         working-directory: openwrt
         run: |
           cp "$GITHUB_WORKSPACE/upstream/diffconfigs/ufi003-${PROFILE}.diffconfig" .config
           echo "CONFIG_CCACHE=y" >> .config
           make defconfig
-          mkdir -p "$GITHUB_WORKSPACE/refreshed-config-6.12"
-          make kernel_oldconfig CONFIG_TARGET=target < /dev/null
-          cp target/linux/msm89xx/config-6.12 "$GITHUB_WORKSPACE/refreshed-config-6.12/config-6.12"
-          diff -u "$GITHUB_WORKSPACE/upstream/openwrt-target/target/linux/msm89xx/config-6.12" \
-            target/linux/msm89xx/config-6.12 > "$GITHUB_WORKSPACE/refreshed-config-6.12/config-6.12.diff" || true
 
-      - name: Download sources and build toolchain
+      - name: Download sources and build tools & toolchain
         working-directory: openwrt
         run: |
           make download -j8
           make tools/install -j"$(nproc)" || make tools/install -j1 V=s
           make toolchain/install -j"$(nproc)" || make toolchain/install -j1 V=s
+
+      - name: Prepare kernel patches and refresh config-6.12
+        working-directory: openwrt
+        run: |
+          make target/linux/prepare V=s
+          timeout 300 bash -c 'yes "" | make kernel_oldconfig CONFIG_TARGET=target' || true
+          mkdir -p "$GITHUB_WORKSPACE/refreshed-config-6.12"
+          cp target/linux/msm89xx/config-6.12 "$GITHUB_WORKSPACE/refreshed-config-6.12/config-6.12"
+          diff -u "$GITHUB_WORKSPACE/upstream/openwrt-target/target/linux/msm89xx/config-6.12" \
+            target/linux/msm89xx/config-6.12 > "$GITHUB_WORKSPACE/refreshed-config-6.12/config-6.12.diff" || true
 
       - name: Build Stage 1 image
         working-directory: openwrt
