@@ -7,9 +7,8 @@ KernelPackage/ath DEPENDS so MSM89xx targets can build kmod-wcn36xx.
 
 Signed-off-by: Akbar <akbar.npj@protonmail.com>
 ---
- package/kernel/mac80211/ath.mk | 23 ++++++++++++++++++++---
- 1 file changed, 20 insertions(+), 3 deletions(-)
-
+diff --git a/package/kernel/mac80211/ath.mk b/package/kernel/mac80211/ath.mk
+index 9adb891..21e99d1 100644
 --- a/package/kernel/mac80211/ath.mk
 +++ b/package/kernel/mac80211/ath.mk
 @@ -1,6 +1,6 @@
@@ -30,7 +29,7 @@ Signed-off-by: Akbar <akbar.npj@protonmail.com>
  endif
  
  ifdef CONFIG_PACKAGE_MAC80211_TRACING
-@@ -51,6 +52,7 @@ config-$(call config_package,ath9k-commo
+@@ -51,6 +52,7 @@ config-$(call config_package,ath9k-common) += ATH9K_COMMON
  config-$(call config_package,owl-loader) += ATH9K_PCI_NO_EEPROM
  config-$(CONFIG_TARGET_ath79) += ATH9K_AHB
  config-$(CONFIG_TARGET_ipq40xx) += ATH10K_AHB
@@ -47,7 +46,7 @@ Signed-off-by: Akbar <akbar.npj@protonmail.com>
    FILES:=$(PKG_BUILD_DIR)/drivers/net/wireless/ath/ath.ko
    MENU:=1
  endef
-@@ -429,3 +431,18 @@ define KernelPackage/wil6210
+@@ -429,3 +431,17 @@ define KernelPackage/wil6210
    FILES:=$(PKG_BUILD_DIR)/drivers/net/wireless/ath/wil6210/wil6210.ko
    AUTOLOAD:=$(call AutoProbe,wil6210)
  endef
