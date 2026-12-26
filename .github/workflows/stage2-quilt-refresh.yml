@@ -27,7 +27,8 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y \
             build-essential gawk gettext git libncurses-dev libssl-dev \
-            python3-setuptools rsync unzip zlib1g-dev file wget quilt zstd
+            python3-setuptools rsync unzip zlib1g-dev file wget quilt zstd \
+            clang flex bison g++ swig
 
       - name: Clone OpenWrt
         run: |
@@ -65,9 +66,8 @@ jobs:
       - name: Build minimal host tools and download sources
         working-directory: openwrt
         run: |
-          make tools/flock/install tools/sed/install tools/patch/install tools/quilt/install \
-               tools/tar/install tools/xz/install tools/zstd/install -j"$(nproc)"
           make target/linux/download package/kernel/mac80211/download
+          make tools/install -j"$(nproc)" || make tools/install -j1 V=s
 
       - name: Prepare kernel and mac80211 sources
         working-directory: openwrt
