@@ -35,7 +35,7 @@ Signed-off-by: Akbar <akbar.npj@protonmail.com>
 
 --- a/drivers/net/wireless/ath/wcn36xx/txrx.c
 +++ b/drivers/net/wireless/ath/wcn36xx/txrx.c
-@@ -355,9 +355,11 @@ int wcn36xx_rx_skb(struct wcn36xx *wcn, struct sk_buff *skb)
+@@ -358,9 +358,11 @@ int wcn36xx_rx_skb(struct wcn36xx *wcn,
  	status.antenna = 1;
  	status.flag = 0;
  	status.rx_flags = 0;

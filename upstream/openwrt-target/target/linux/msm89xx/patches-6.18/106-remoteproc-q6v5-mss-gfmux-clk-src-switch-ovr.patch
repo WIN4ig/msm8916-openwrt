@@ -10,7 +10,7 @@ Signed-off-by: Akbar <akbar.npj@protonmail.com>
 ---
 --- a/drivers/remoteproc/qcom_q6v5_mss.c
 +++ b/drivers/remoteproc/qcom_q6v5_mss.c
-@@ -102,6 +102,7 @@
+@@ -101,6 +101,7 @@
  
  /* QDSP6SS_GFMUX_CTL */
  #define Q6SS_CLK_ENABLE			BIT(1)
@@ -18,7 +18,7 @@ Signed-off-by: Akbar <akbar.npj@protonmail.com>
  
  /* QDSP6SS_PWR_CTL */
  #define Q6SS_L2DATA_SLP_NRET_N_0	BIT(0)
-@@ -851,7 +852,7 @@
+@@ -887,7 +888,7 @@ static int q6v5proc_reset(struct q6v5 *q
  
  	/* Turn on core clock */
  	val = readl(qproc->reg_base + QDSP6SS_GFMUX_CTL_REG);

@@ -28,7 +28,7 @@ Signed-off-by: Akbar <akbar.npj@protonmail.com>
 ---
 --- a/drivers/net/ifb.c
 +++ b/drivers/net/ifb.c
-@@ -127,7 +127,17 @@
+@@ -127,7 +127,17 @@ static void ifb_ri_tasklet(struct taskle
  		if (!skb->from_ingress) {
  			dev_queue_xmit(skb);
  		} else {

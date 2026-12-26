@@ -7,7 +7,7 @@ Signed-off-by: OpenWrt MSM8916 Maintainers <openwrt-devel@lists.openwrt.org>
 ---
 --- a/arch/arm64/boot/dts/qcom/Makefile
 +++ b/arch/arm64/boot/dts/qcom/Makefile
-@@ -55,6 +55,7 @@ dtb-$(CONFIG_ARCH_QCOM)	+= msm8916-samsung-rossa.dtb
+@@ -66,6 +66,7 @@ dtb-$(CONFIG_ARCH_QCOM)	+= msm8916-samsu
  dtb-$(CONFIG_ARCH_QCOM)	+= msm8916-samsung-serranove.dtb
  dtb-$(CONFIG_ARCH_QCOM)	+= msm8916-thwc-uf896.dtb
  dtb-$(CONFIG_ARCH_QCOM)	+= msm8916-thwc-ufi001c.dtb

@@ -17,7 +17,7 @@ Signed-off-by: Akbar <akbar.npj@protonmail.com>
 
 --- a/drivers/net/wireless/ath/wcn36xx/dxe.c
 +++ b/drivers/net/wireless/ath/wcn36xx/dxe.c
-@@ -552,14 +552,14 @@ static int wcn36xx_dxe_request_irqs(struct wcn36xx *wcn)
+@@ -552,14 +552,14 @@ static int wcn36xx_dxe_request_irqs(stru
  {
  	int ret;
  

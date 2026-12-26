@@ -9,9 +9,9 @@ Signed-off-by: Akbar <akbar.npj@protonmail.com>
 ---
 --- a/drivers/net/wireless/ath/wcn36xx/main.c
 +++ b/drivers/net/wireless/ath/wcn36xx/main.c
-@@ -532,6 +532,21 @@
- 	if (key_conf->cipher == WLAN_CIPHER_SUITE_AES_CMAC)
- 		return 1;
+@@ -518,6 +518,21 @@ static int wcn36xx_set_key(struct ieee80
+ 			 key_conf->key,
+ 			 key_conf->keylen);
  
 +	/*
 +	 * AP-mode group key (GTK).
@@ -33,7 +33,7 @@ Signed-off-by: Akbar <akbar.npj@protonmail.com>
  	switch (key_conf->cipher) {
 --- a/drivers/net/wireless/ath/wcn36xx/txrx.c
 +++ b/drivers/net/wireless/ath/wcn36xx/txrx.c
-@@ -593,6 +593,15 @@
+@@ -576,6 +576,15 @@ static void wcn36xx_set_tx_data(struct w
  		bd->dpu_ne = 1;
  	}
  

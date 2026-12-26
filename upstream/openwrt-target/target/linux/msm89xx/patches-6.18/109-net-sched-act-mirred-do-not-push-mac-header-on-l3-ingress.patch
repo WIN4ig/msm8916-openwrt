@@ -31,10 +31,9 @@ The source-device predicate and the headroom guard here are a re-key of it.
 
 Signed-off-by: Akbar <akbar.npj@protonmail.com>
 ---
-diff --git a/net/sched/act_mirred.c b/net/sched/act_mirred.c
 --- a/net/sched/act_mirred.c
 +++ b/net/sched/act_mirred.c
-@@ -296,13 +296,34 @@
+@@ -314,13 +314,34 @@ static int tcf_mirred_to_dev(struct sk_b
  	expects_nh = want_ingress || !m_mac_header_xmit;
  	at_nh = skb->data == skb_network_header(skb);
  	if (at_nh != expects_nh) {

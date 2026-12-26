@@ -25,7 +25,7 @@ Signed-off-by: akbar_npj <akbar.npj@protonmail.com>
 ---
 --- a/drivers/rpmsg/qcom_smd.c
 +++ b/drivers/rpmsg/qcom_smd.c
-@@ -821,9 +821,10 @@ static int qcom_smd_channel_open(struct qcom_smd_channel *channel,
+@@ -821,9 +821,10 @@ static int qcom_smd_channel_open(struct
  	int ret;
  
  	/*

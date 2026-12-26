@@ -23,7 +23,7 @@ Signed-off-by: Akbar <akbar.npj@protonmail.com>
 ---
 --- a/net/sched/act_mirred.c
 +++ b/net/sched/act_mirred.c
-@@ -296,15 +296,18 @@
+@@ -314,15 +314,18 @@ static int tcf_mirred_to_dev(struct sk_b
  	expects_nh = want_ingress || !m_mac_header_xmit;
  	at_nh = skb->data == skb_network_header(skb);
  	if (at_nh != expects_nh) {
@@ -51,7 +51,7 @@ Signed-off-by: Akbar <akbar.npj@protonmail.com>
  			mac_len = 0;
  		} else {
  			mac_len = at_ingress ? skb->mac_len :
-@@ -312,6 +315,14 @@
+@@ -330,6 +333,14 @@ static int tcf_mirred_to_dev(struct sk_b
  		}
  		if (expects_nh) {
  			/* target device/action expect data at nh */

@@ -16,7 +16,7 @@ Signed-off-by: Akbar <akbar.npj@protonmail.com>
  #include <linux/interrupt.h>
  #include <linux/io.h>
  #include <linux/mailbox_client.h>
-@@ -1532,6 +1533,66 @@
+@@ -1532,6 +1533,66 @@ static int qcom_smd_remove_device(struct
  	return 0;
  }
  
@@ -83,7 +83,7 @@ Signed-off-by: Akbar <akbar.npj@protonmail.com>
  /**
   * qcom_smd_unregister_edge() - release an edge and its children
   * @edge:      edge reference acquired from qcom_smd_register_edge
-@@ -1548,6 +1609,7 @@
+@@ -1548,6 +1609,7 @@ void qcom_smd_unregister_edge(struct qco
  	if (ret)
  		dev_warn(&edge->dev, "can't remove smd device: %d\n", ret);
  

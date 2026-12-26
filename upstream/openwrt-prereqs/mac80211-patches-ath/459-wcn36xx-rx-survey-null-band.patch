@@ -24,7 +24,7 @@ Signed-off-by: Akbar <akbar.npj@protonmail.com>
 
 --- a/drivers/net/wireless/ath/wcn36xx/txrx.c
 +++ b/drivers/net/wireless/ath/wcn36xx/txrx.c
-@@ -286,6 +286,9 @@ static void wcn36xx_update_survey(struct wcn36xx *wcn, int rssi, int snr,
+@@ -286,6 +286,9 @@ static void wcn36xx_update_survey(struct
  		idx = wcn->hw->wiphy->bands[NL80211_BAND_2GHZ]->n_channels;
  
  	sband = wcn->hw->wiphy->bands[band];

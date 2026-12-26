@@ -24,7 +24,7 @@ Signed-off-by: Akbar <akbar.npj@protonmail.com>
 
 --- a/drivers/net/wireless/ath/wcn36xx/txrx.c
 +++ b/drivers/net/wireless/ath/wcn36xx/txrx.c
-@@ -370,7 +370,8 @@
+@@ -370,7 +370,8 @@ int wcn36xx_rx_skb(struct wcn36xx *wcn,
  		 */
  		u8 hwch = (bd->reserved0 << 4) + bd->rx_ch;
  

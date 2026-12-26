@@ -8,7 +8,9 @@ Signed-off-by: Akbar <akbar.npj@protonmail.com>
 ---
 --- a/drivers/soc/qcom/smsm.c
 +++ b/drivers/soc/qcom/smsm.c
-@@ -378,6 +378,16 @@ static int smsm_parse_mbox(struct qcom_smsm *smsm, unsigned int host_id)
+@@ -376,8 +376,18 @@ static const struct irq_domain_ops smsm_
+ static int smsm_parse_mbox(struct qcom_smsm *smsm, unsigned int host_id)
+ {
  	struct smsm_host *host = &smsm->hosts[host_id];
 +	struct of_phandle_args args;
  	int ret = 0;
@@ -25,7 +27,7 @@ Signed-off-by: Akbar <akbar.npj@protonmail.com>
  	host->mbox_chan = mbox_request_channel(&smsm->mbox_client, host_id);
  	if (IS_ERR(host->mbox_chan)) {
  		ret = PTR_ERR(host->mbox_chan);
-@@ -566,6 +576,9 @@ static int qcom_smsm_probe(struct platform_device *pdev)
+@@ -566,6 +576,9 @@ static int qcom_smsm_probe(struct platfo
  		if (!ret)
  			continue;
  

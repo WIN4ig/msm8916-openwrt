@@ -9,7 +9,9 @@ Signed-off-by: Akbar <akbar.npj@protonmail.com>
 ---
 --- a/drivers/net/wireless/ath/wcn36xx/main.c
 +++ b/drivers/net/wireless/ath/wcn36xx/main.c
-@@ -447,8 +447,11 @@ static void wcn36xx_configure_filter(struct ieee80211_hw *hw,
+@@ -445,10 +445,13 @@ static void wcn36xx_configure_filter(str
+ 		vif = wcn36xx_priv_to_vif(tmp);
+ 
  		/* FW handles MC filtering only when connected as STA */
 -		if (*total & FIF_ALLMULTI)
 -			wcn36xx_smd_set_mc_list(wcn, vif, NULL);

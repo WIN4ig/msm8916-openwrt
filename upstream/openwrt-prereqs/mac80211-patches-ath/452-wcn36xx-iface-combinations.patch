@@ -8,7 +8,7 @@ Signed-off-by: Akbar <akbar.npj@protonmail.com>
 ---
 --- a/drivers/net/wireless/ath/wcn36xx/main.c
 +++ b/drivers/net/wireless/ath/wcn36xx/main.c
-@@ -1415,6 +1415,56 @@
+@@ -1427,6 +1427,56 @@ wcn36xx_set_ieee80211_vht_caps(struct ie
  	vht_cap->vht_mcs.tx_mcs_map = vht_cap->vht_mcs.rx_mcs_map;
  }
  
@@ -65,14 +65,14 @@ Signed-off-by: Akbar <akbar.npj@protonmail.com>
  static int wcn36xx_init_ieee80211(struct wcn36xx *wcn)
  {
  	static const u32 cipher_suites[] = {
-@@ -1436,6 +1486,10 @@
- 		BIT(NL80211_IFTYPE_AP) |
+@@ -1454,6 +1504,10 @@ static int wcn36xx_init_ieee80211(struct
  		BIT(NL80211_IFTYPE_ADHOC) |
  		BIT(NL80211_IFTYPE_MESH_POINT);
-+
+ 
 +	wcn->hw->wiphy->iface_combinations = wcn36xx_iface_combinations;
 +	wcn->hw->wiphy->n_iface_combinations =
 +		ARRAY_SIZE(wcn36xx_iface_combinations);
- 
++
  	wcn->hw->wiphy->bands[NL80211_BAND_2GHZ] = &wcn_band_2ghz;
  	if (wcn->rf_id != RF_IRIS_WCN3620)
+ 		wcn->hw->wiphy->bands[NL80211_BAND_5GHZ] = &wcn_band_5ghz;
