@@ -19,8 +19,8 @@ endef
 
 define Device/Default
 	KERNEL_NAME := Image
-	KERNEL = kernel-bin | gzip | append-dtb | aboot-img
-	KERNEL_INITRAMFS = kernel-bin | gzip | append-dtb | aboot-img
+	KERNEL = kernel-bin | libdeflate-gzip | append-dtb | aboot-img
+	KERNEL_INITRAMFS = kernel-bin | libdeflate-gzip | append-dtb | aboot-img
 	IMAGES := boot.img rootfs.img sysupgrade.bin
 	IMAGE/boot.img := append-kernel
 	IMAGE/rootfs.img := append-rootfs
