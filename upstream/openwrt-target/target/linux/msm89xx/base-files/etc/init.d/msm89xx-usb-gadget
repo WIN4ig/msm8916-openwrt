@@ -1,4 +1,5 @@
 #!/bin/sh /etc/rc.common
+# SPDX-License-Identifier: GPL-2.0-only
 # Bring up the ConfigFS NCM+ACM gadget (usb0 + /dev/ttyGS0) for the MSM8916
 # dongles.  Idempotent: an existing gadget with a bound UDC is left alone.
 # Oneshot: no procd instance, the gadget lives in sysfs.
@@ -8,8 +9,37 @@ STOP=10
 
 GADGET_PATH=/sys/kernel/config/usb_gadget/g1
 
+# Stable per-unit identity derived from the SoC serial, so the host does not see
+# every dongle as the same USB device. Fixed fallback if the serial or a hash
+# tool is missing. Addresses stay locally administered unicast (02:...).
+load_identity() {
+	local src id=""
+
+	for src in /sys/devices/soc0/serial_number /proc/device-tree/serial-number; do
+		[ -r "$src" ] || continue
+		if command -v sha256sum >/dev/null 2>&1; then
+			id="$(sha256sum "$src" 2>/dev/null | cut -c1-32)"
+		elif command -v md5sum >/dev/null 2>&1; then
+			id="$(md5sum "$src" 2>/dev/null | cut -c1-32)"
+		fi
+		[ -n "$id" ] && break
+	done
+
+	if [ -n "$id" ]; then
+		SERIAL="$(echo "$id" | cut -c1-12)"
+		DEV_ADDR="02:$(echo "$id" | cut -c13-22 | sed 's/../&:/g; s/:$//')"
+		HOST_ADDR="02:$(echo "$id" | cut -c23-32 | sed 's/../&:/g; s/:$//')"
+	else
+		SERIAL="0000000000"
+		DEV_ADDR="02:1d:6b:00:00:01"
+		HOST_ADDR="02:1d:6b:00:00:02"
+	fi
+}
+
 setup_gadget() {
 	local g="$GADGET_PATH" udc
+
+	load_identity
 
 	grep -q ' /sys/kernel/config ' /proc/mounts || \
 		mount -t configfs none /sys/kernel/config 2>/dev/null || return 1
@@ -24,7 +54,7 @@ setup_gadget() {
 	echo 0x01 > "$g/bDeviceProtocol"
 
 	mkdir -p "$g/strings/0x409"
-	echo "0000000000" > "$g/strings/0x409/serialnumber"
+	echo "$SERIAL" > "$g/strings/0x409/serialnumber"
 	echo "OpenWrt" > "$g/strings/0x409/manufacturer"
 	echo "OpenWrt" > "$g/strings/0x409/product"
 
@@ -34,8 +64,8 @@ setup_gadget() {
 	echo 250 > "$g/configs/c.1/MaxPower"
 
 	mkdir -p "$g/functions/ncm.usb0"
-	echo "02:1d:6b:00:00:01" > "$g/functions/ncm.usb0/dev_addr" 2>/dev/null
-	echo "02:1d:6b:00:00:02" > "$g/functions/ncm.usb0/host_addr" 2>/dev/null
+	echo "$DEV_ADDR" > "$g/functions/ncm.usb0/dev_addr" 2>/dev/null
+	echo "$HOST_ADDR" > "$g/functions/ncm.usb0/host_addr" 2>/dev/null
 	[ -L "$g/configs/c.1/ncm.usb0" ] || \
 		ln -sf "$g/functions/ncm.usb0" "$g/configs/c.1/" 2>/dev/null
 

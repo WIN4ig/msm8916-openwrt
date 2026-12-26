@@ -1,4 +1,5 @@
 #!/bin/sh
+# SPDX-License-Identifier: GPL-2.0-only
 # MSM8916 eMMC sysupgrade dispatcher (pure POSIX ash).
 
 PART_NAME=firmware
@@ -59,25 +60,15 @@ find_mmc_part() {
 		fi
 	done
 
-	case "$label" in
-	boot|BOOT)
-		[ -b /dev/mmcblk0p13 ] && { echo "/dev/mmcblk0p13"; return 0; }
-		;;
-	rootfs|system|SYSTEM)
-		[ -b /dev/mmcblk0p14 ] && { echo "/dev/mmcblk0p14"; return 0; }
-		;;
-	rootfs_data|userdata|USERDATA)
-		[ -b /dev/mmcblk0p15 ] && { echo "/dev/mmcblk0p15"; return 0; }
-		;;
-	esac
-
+	# No guesswork by partition number: an unexpected partition map must
+	# never let an upgrade write to the wrong partition.
 	return 1
 }
 
 platform_check_image() {
 	local fw_image="$1" members
 
-	[ -f "$fw_image" ] || return 0
+	[ -f "$fw_image" ] || return 1
 
 	members="$(tar tf "$fw_image" 2>/dev/null)"
 	if [ -z "$members" ]; then
@@ -152,7 +143,7 @@ platform_copy_config() {
 platform_do_upgrade() {
 	local tar_file="$1"
 	local boot_part rootfs_part data_part
-	local board_dir kernel_member root_member members dd_status
+	local board_dir kernel_member root_member dd_status tar_rc
 
 	members="$(tar tf "$tar_file" 2>/dev/null)"
 	[ -z "$members" ] && {
@@ -198,21 +189,28 @@ platform_do_upgrade() {
 		return 1
 	}
 
+	# ash has no pipefail: record tar's status in a file so a failed read of
+	# the archive cannot be mistaken for a short but successful dd.
 	log_upgrade "Writing kernel image ($kernel_member) to $boot_part..."
-	dd_status=0
-	tar -O -xf "$tar_file" "$kernel_member" 2>/dev/null | \
-		dd of="$boot_part" bs=4096 conv=fsync 2>/dev/null || dd_status=$?
-	if [ "$dd_status" -ne 0 ]; then
+	tar_rc=/tmp/.sysupgrade_tar_rc
+	rm -f "$tar_rc"
+	( tar -O -xf "$tar_file" "$kernel_member" 2>/dev/null || echo 1 > "$tar_rc" ) | \
+		dd of="$boot_part" bs=4096 conv=fsync 2>/dev/null
+	dd_status=$?
+	if [ -f "$tar_rc" ] || [ "$dd_status" -ne 0 ]; then
+		rm -f "$tar_rc"
 		log_upgrade "ERROR: Failed to write kernel to $boot_part (dd status: $dd_status)"
 		return 1
 	fi
 	log_upgrade "Kernel written successfully"
 
 	log_upgrade "Writing rootfs image ($root_member) to $rootfs_part..."
-	dd_status=0
-	tar -O -xf "$tar_file" "$root_member" 2>/dev/null | \
-		dd of="$rootfs_part" bs=4096 conv=fsync 2>/dev/null || dd_status=$?
-	if [ "$dd_status" -ne 0 ]; then
+	rm -f "$tar_rc"
+	( tar -O -xf "$tar_file" "$root_member" 2>/dev/null || echo 1 > "$tar_rc" ) | \
+		dd of="$rootfs_part" bs=4096 conv=fsync 2>/dev/null
+	dd_status=$?
+	if [ -f "$tar_rc" ] || [ "$dd_status" -ne 0 ]; then
+		rm -f "$tar_rc"
 		log_upgrade "ERROR: Failed to write rootfs to $rootfs_part (dd status: $dd_status)"
 		return 1
 	fi

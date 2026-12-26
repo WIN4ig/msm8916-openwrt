@@ -19,7 +19,6 @@ define Build/aboot-img
 endef
 
 define Device/Default
-	PROFILES := Default
 	KERNEL = kernel-bin | gzip | append-dtb | aboot-img
 	KERNEL_INITRAMFS = kernel-bin | gzip | append-dtb | aboot-img
 	IMAGES := boot.img rootfs.img sysupgrade.bin
