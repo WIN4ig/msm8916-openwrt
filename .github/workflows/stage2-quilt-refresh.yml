@@ -1,6 +1,11 @@
 name: Stage 2 Quilt Refresh (OpenWrt main 6.18 + backports-7.2)
 
 on:
+  push:
+    branches:
+      - upstream/stage2-main-6.18
+    paths:
+      - '.github/workflows/stage2-quilt-refresh.yml'
   workflow_dispatch:
     inputs:
       openwrt_ref:
@@ -67,8 +72,8 @@ jobs:
       - name: Prepare kernel and mac80211 sources
         working-directory: openwrt
         run: |
-          make target/linux/prepare V=s
-          make package/kernel/mac80211/prepare V=s
+          make target/linux/prepare QUILT=1 V=s
+          make package/kernel/mac80211/prepare QUILT=1 V=s
 
       - name: Refresh kernel and mac80211 patches
         working-directory: openwrt
