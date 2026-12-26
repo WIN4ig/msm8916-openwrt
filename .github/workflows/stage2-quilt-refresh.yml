@@ -1,0 +1,113 @@
+name: Stage 2 Quilt Refresh (OpenWrt main 6.18 + backports-7.2)
+
+on:
+  workflow_dispatch:
+    inputs:
+      openwrt_ref:
+        description: 'OpenWrt git ref (tag/branch/commit)'
+        type: string
+        default: main
+
+jobs:
+  quilt-refresh:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      OPENWRT_REF: ${{ inputs.openwrt_ref || 'main' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install minimal OpenWrt host dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            build-essential gawk gettext git libncurses-dev libssl-dev \
+            python3-setuptools rsync unzip zlib1g-dev file wget quilt zstd
+
+      - name: Clone OpenWrt
+        run: |
+          git clone --depth 1 --branch "$OPENWRT_REF" https://github.com/openwrt/openwrt.git openwrt
+
+      - name: Overlay msm89xx target, prereqs, and packages feed
+        run: |
+          rm -rf openwrt/target/linux/msm89xx
+          cp -a upstream/openwrt-target/target/linux/msm89xx openwrt/target/linux/msm89xx
+          git -C openwrt apply "$GITHUB_WORKSPACE/upstream/openwrt-prereqs/mac80211-enable-wcn36xx.patch"
+          mkdir -p openwrt/package/kernel/mac80211/patches/ath
+          cp -a upstream/openwrt-prereqs/mac80211-patches-ath/*.patch openwrt/package/kernel/mac80211/patches/ath/
+          echo "src-link msm89xx_pkgs $GITHUB_WORKSPACE/upstream/openwrt-packages" >> openwrt/feeds.conf.default
+
+      - name: Restore OpenWrt dl
+        uses: actions/cache/restore@v4
+        with:
+          path: openwrt/dl
+          key: openwrt-stage2-main-quiltrefresh-${{ github.run_id }}
+          restore-keys: |
+            openwrt-stage2-main-
+
+      - name: Update and install feeds
+        working-directory: openwrt
+        run: |
+          ./scripts/feeds update -a
+          ./scripts/feeds install -a
+
+      - name: Configure target
+        working-directory: openwrt
+        run: |
+          cp "$GITHUB_WORKSPACE/upstream/diffconfigs/ufi003-minimal.diffconfig" .config
+          make defconfig
+
+      - name: Build minimal host tools and download sources
+        working-directory: openwrt
+        run: |
+          make tools/flock/install tools/sed/install tools/patch/install tools/quilt/install \
+               tools/tar/install tools/xz/install tools/zstd/install -j"$(nproc)"
+          make target/linux/download package/kernel/mac80211/download
+
+      - name: Prepare kernel and mac80211 sources
+        working-directory: openwrt
+        run: |
+          make target/linux/prepare V=s
+          make package/kernel/mac80211/prepare V=s
+
+      - name: Refresh kernel and mac80211 patches
+        working-directory: openwrt
+        run: |
+          make target/linux/refresh V=s
+          make package/kernel/mac80211/refresh V=s
+
+      - name: Collect refreshed patches
+        working-directory: openwrt
+        run: |
+          out="$GITHUB_WORKSPACE/quilt-refreshed"
+          mkdir -p "$out/patches-6.18" "$out/mac80211-patches-ath"
+          cp -a target/linux/msm89xx/patches-6.18/. "$out/patches-6.18/"
+          for f in "$GITHUB_WORKSPACE"/upstream/openwrt-prereqs/mac80211-patches-ath/*.patch; do
+            n="$(basename "$f")"
+            if [ -f "package/kernel/mac80211/patches/ath/$n" ]; then
+              cp -a "package/kernel/mac80211/patches/ath/$n" "$out/mac80211-patches-ath/$n"
+            else
+              echo "::warning::missing from refreshed mac80211 tree: $n"
+            fi
+          done
+          ls -l "$out/patches-6.18" "$out/mac80211-patches-ath"
+
+      - name: Verify zero fuzz/offset
+        working-directory: openwrt
+        run: |
+          rc=0
+          make target/linux/clean target/linux/prepare V=s 2>&1 | tee /tmp/verify-kernel.log || rc=1
+          make package/kernel/mac80211/clean package/kernel/mac80211/prepare V=s 2>&1 | tee /tmp/verify-mac80211.log || rc=1
+          if grep -inE 'with fuzz|\(offset [0-9]+ lines\)' /tmp/verify-kernel.log /tmp/verify-mac80211.log; then
+            echo "::error::patch fuzz/offset detected after refresh"
+            rc=1
+          fi
+          exit "$rc"
+
+      - name: Upload refreshed patches
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: stage2-quilt-refreshed-patches
+          path: quilt-refreshed/
+          if-no-files-found: warn
