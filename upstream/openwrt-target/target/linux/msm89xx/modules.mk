@@ -46,7 +46,8 @@ define KernelPackage/qcom-rproc-modem
   DEPENDS:=@TARGET_msm89xx +kmod-qcom-rproc +kmod-wwan
   KCONFIG:=\
     CONFIG_QCOM_Q6V5_COMMON \
-    CONFIG_QCOM_Q6V5_MSS
+    CONFIG_QCOM_Q6V5_MSS \
+    CONFIG_QCOM_IPA=n
   FILES:=\
     $(LINUX_DIR)/drivers/remoteproc/qcom_q6v5.ko \
     $(LINUX_DIR)/drivers/remoteproc/qcom_q6v5_mss.ko

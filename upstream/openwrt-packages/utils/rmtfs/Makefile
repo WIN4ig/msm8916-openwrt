@@ -17,7 +17,6 @@ PKG_LICENSE_FILES:=LICENSE
 PKG_MAINTAINER:=Miguel Fuertes <hkfuertes@gmail.com>
 
 PKG_BUILD_PARALLEL:=1
-PKG_BUILD_DEPENDS:=libqrtr libudev-zero
 
 include $(INCLUDE_DIR)/package.mk
 
@@ -32,7 +31,7 @@ define Package/rmtfs
   SECTION:=utils
   CATEGORY:=Utilities
   TITLE:=Qualcomm Remote Filesystem service daemon
-  DEPENDS:=+libqrtr +libudev-zero
+  DEPENDS:=+libqrtr +qrtr-utils +libudev-zero
 endef
 
 define Package/rmtfs/description

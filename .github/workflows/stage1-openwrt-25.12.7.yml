@@ -135,13 +135,13 @@ jobs:
           cp -a upstream/openwrt-prereqs/mac80211-patches-ath/*.patch openwrt/package/kernel/mac80211/patches/ath/
           echo "src-link msm89xx_pkgs $GITHUB_WORKSPACE/upstream/openwrt-packages" >> openwrt/feeds.conf.default
 
-      - name: Cache OpenWrt dl and ccache
-        uses: actions/cache@v4
+      - name: Restore OpenWrt dl and ccache
+        uses: actions/cache/restore@v4
         with:
           path: |
             openwrt/dl
-            ~/.ccache
-          key: openwrt-stage1-${{ env.OPENWRT_REF }}-${{ env.PROFILE }}-${{ hashFiles('upstream/**') }}
+            openwrt/.ccache
+          key: openwrt-stage1-${{ env.OPENWRT_REF }}-${{ env.PROFILE }}-${{ github.run_id }}
           restore-keys: |
             openwrt-stage1-${{ env.OPENWRT_REF }}-${{ env.PROFILE }}-
             openwrt-stage1-${{ env.OPENWRT_REF }}-
@@ -158,11 +158,13 @@ jobs:
           cp "$GITHUB_WORKSPACE/upstream/diffconfigs/ufi003-${PROFILE}.diffconfig" .config
           echo "CONFIG_CCACHE=y" >> .config
           make defconfig
+          mkdir -p .ccache && CCACHE_DIR="$PWD/.ccache" ccache -M 4G
 
       - name: Download sources and build tools & toolchain
         working-directory: openwrt
         run: |
           make download -j8
+          sha256sum dl/rmtfs-* 2>/dev/null || true
           make tools/install -j"$(nproc)" || make tools/install -j1 V=s
           make toolchain/install -j"$(nproc)" || make toolchain/install -j1 V=s
 
@@ -181,6 +183,15 @@ jobs:
         run: |
           make -j"$(nproc)" || make -j1 V=s
 
+      - name: Save OpenWrt dl and ccache
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            openwrt/dl
+            openwrt/.ccache
+          key: openwrt-stage1-${{ env.OPENWRT_REF }}-${{ env.PROFILE }}-${{ github.run_id }}
+
       - name: Upload refreshed config-6.12 artifact
         if: always()
         uses: actions/upload-artifact@v4
@@ -188,6 +199,11 @@ jobs:
           name: refreshed-config-6.12-${{ env.PROFILE }}
           path: refreshed-config-6.12/
           if-no-files-found: warn
+
+      - name: Print built artifacts & ccache stats
+        run: |
+          ls -lh openwrt/bin/targets/msm89xx/msm8916/ || true
+          CCACHE_DIR=openwrt/.ccache ccache -s || true
 
       - name: Upload Stage 1 build artifacts
         uses: actions/upload-artifact@v4
