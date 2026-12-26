@@ -18,7 +18,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--kernel', required=True)
     ap.add_argument('--pagesize', type=int, default=2048)
-    ap.add_argument('--base', type=lambda x: int(x, 0), default=0x80000000)
+    ap.add_argument('--base', type=lambda x: int(x, 0), default=0x10000000)
     ap.add_argument('--cmdline', default='')
     ap.add_argument('-o', '--output', required=True)
     args = ap.parse_args()

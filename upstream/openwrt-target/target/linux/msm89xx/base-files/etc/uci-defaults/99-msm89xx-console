@@ -1,0 +1,11 @@
+#!/bin/sh
+# SPDX-License-Identifier: GPL-2.0-only
+# The gadget serial console is only reachable once the USB gadget is up, so
+# add a getty for it on first boot instead of shipping an inittab.
+
+[ -f /etc/inittab ] || exit 0
+
+grep -q '^ttyGS0::askfirst:/usr/libexec/login.sh' /etc/inittab || \
+	echo 'ttyGS0::askfirst:/usr/libexec/login.sh' >> /etc/inittab
+
+exit 0

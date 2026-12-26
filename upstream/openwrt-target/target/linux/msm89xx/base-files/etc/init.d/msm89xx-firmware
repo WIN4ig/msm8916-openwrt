@@ -58,16 +58,19 @@ extract_firmware() {
 	dev="$(part_dev modem)"
 	if [ -n "$dev" ] && [ -b "$dev" ] && mount -t vfat -o ro "$dev" "$mnt" 2>/dev/null; then
 		copy_fw "$FW" "$mnt"/image/modem.mbn "$mnt"/image/modem.b* \
-			"$mnt"/image/mba.mbn "$mnt"/image/wcnss.mbn "$mnt"/image/wcnss.b*
+			"$mnt"/image/modem.mdt "$mnt"/image/mba.mbn \
+			"$mnt"/image/wcnss.mbn "$mnt"/image/wcnss.b* \
+			"$mnt"/image/wcnss.mdt
 		umount "$mnt" 2>/dev/null
 	fi
 
 	dev="$(part_dev persist)"
 	if [ -n "$dev" ] && [ -b "$dev" ] && mount -t ext4 -o ro,noload "$dev" "$mnt" 2>/dev/null; then
 		copy_fw "$FW/wlan/prima" "$mnt"/wlan/prima/WCNSS_qcom_wlan_nv.bin \
-			"$mnt"/wlan/prima/WCNSS_cfg.dat
+			"$mnt"/wlan/prima/WCNSS_cfg.dat "$mnt"/WCNSS_qcom_wlan_nv.bin
 		copy_fw "$FW" "$mnt"/image/wcnss.mbn "$mnt"/image/wcnss.b* \
-			"$mnt"/image/modem.mbn "$mnt"/image/mba.mbn
+			"$mnt"/image/wcnss.mdt "$mnt"/image/modem.mbn \
+			"$mnt"/image/modem.mdt "$mnt"/image/mba.mbn
 		umount "$mnt" 2>/dev/null
 	fi
 

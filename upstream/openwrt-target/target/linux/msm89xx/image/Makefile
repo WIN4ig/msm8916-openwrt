@@ -11,7 +11,7 @@ define Build/aboot-img
 	$(STAGING_DIR_HOST)/bin/python3 $(CURDIR)/mkbootimg.py \
 		--kernel $@ \
 		--pagesize 2048 \
-		--base 0x80000000 \
+		--base 0x10000000 \
 		--cmdline "$(CMDLINE)" \
 		-o $@.new
 	mv $@.new $@
