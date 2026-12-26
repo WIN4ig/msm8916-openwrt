@@ -1,0 +1,9 @@
+#!/bin/sh
+# SPDX-License-Identifier: GPL-2.0-only
+# Add a USB CDC ACM getty so the board has a serial console out of the box.
+
+grep -q ttyGS0 /etc/inittab 2>/dev/null && exit 0
+
+echo 'ttyGS0::askfirst:/usr/libexec/login.sh' >> /etc/inittab
+
+exit 0
