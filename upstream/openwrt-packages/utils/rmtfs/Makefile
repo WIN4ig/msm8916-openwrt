@@ -9,8 +9,7 @@ PKG_RELEASE:=1
 PKG_SOURCE_PROTO:=git
 PKG_SOURCE_URL:=https://github.com/linux-msm/rmtfs.git
 PKG_SOURCE_VERSION:=586372e575f5cc1a7cbb170219ab6df98f394cae
-# shortcut: pin exact mirror hash from CI dl/ before openwrt/packages PR
-PKG_MIRROR_HASH:=skip
+PKG_MIRROR_HASH:=c18b710165bcf6b62b101126ee9db2e63655bb83461eafec65e8fd6d771d961e
 
 PKG_LICENSE:=BSD-3-Clause
 PKG_LICENSE_FILES:=LICENSE
