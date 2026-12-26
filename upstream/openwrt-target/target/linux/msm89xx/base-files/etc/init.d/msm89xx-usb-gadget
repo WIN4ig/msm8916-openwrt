@@ -2,8 +2,10 @@
 # SPDX-License-Identifier: GPL-2.0-only
 # Bring up the ConfigFS NCM+ACM gadget (usb0 + /dev/ttyGS0) for the MSM8916
 # dongles.  Idempotent: an existing gadget with a bound UDC is left alone.
-# Oneshot: no procd instance, the gadget lives in sysfs.
+# A procd instance keeps an askfirst console on /dev/ttyGS0 (procd parses
+# /etc/inittab before this script creates the tty, so inittab cannot be used).
 
+USE_PROCD=1
 START=12
 STOP=10
 
@@ -81,11 +83,26 @@ setup_gadget() {
 	return 0
 }
 
-start() {
-	setup_gadget
+start_service() {
+	local i=0
+
+	setup_gadget || return 1
+
+	# /dev/ttyGS0 appears asynchronously once the UDC is bound.
+	while [ "$i" -lt 3 ] && [ ! -c /dev/ttyGS0 ]; do
+		sleep 1
+		i=$((i + 1))
+	done
+
+	[ -c /dev/ttyGS0 ] || return 0
+
+	procd_open_instance console
+	procd_set_param command /bin/sh -c 'exec setsid -c /sbin/askfirst /usr/libexec/login.sh </dev/ttyGS0 >/dev/ttyGS0 2>&1'
+	procd_set_param respawn
+	procd_close_instance
 }
 
-stop() {
+stop_service() {
 	[ -n "$(cat "$GADGET_PATH/UDC" 2>/dev/null)" ] && \
 		echo "" > "$GADGET_PATH/UDC" 2>/dev/null
 	return 0
