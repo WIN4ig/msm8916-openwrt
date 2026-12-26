@@ -203,6 +203,7 @@ jobs:
       - name: Print built artifacts & ccache stats
         run: |
           ls -lh openwrt/bin/targets/msm89xx/msm8916/ || true
+          file openwrt/bin/targets/msm89xx/msm8916/* || true
           CCACHE_DIR=openwrt/.ccache ccache -s || true
 
       - name: Upload Stage 1 build artifacts
