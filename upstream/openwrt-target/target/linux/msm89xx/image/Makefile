@@ -8,9 +8,8 @@ define Build/Compile
 endef
 
 define Build/aboot-img
-	mkbootimg \
+	$(STAGING_DIR_HOST)/bin/python3 $(CURDIR)/mkbootimg.py \
 		--kernel $@ \
-		--ramdisk /dev/null \
 		--pagesize 2048 \
 		--base 0x80000000 \
 		--cmdline "$(CMDLINE)" \
@@ -19,6 +18,7 @@ define Build/aboot-img
 endef
 
 define Device/Default
+	KERNEL_NAME := Image
 	KERNEL = kernel-bin | gzip | append-dtb | aboot-img
 	KERNEL_INITRAMFS = kernel-bin | gzip | append-dtb | aboot-img
 	IMAGES := boot.img rootfs.img sysupgrade.bin
