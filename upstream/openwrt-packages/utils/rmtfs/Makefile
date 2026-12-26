@@ -13,7 +13,7 @@ PKG_MIRROR_HASH:=c18b710165bcf6b62b101126ee9db2e63655bb83461eafec65e8fd6d771d961
 
 PKG_LICENSE:=BSD-3-Clause
 PKG_LICENSE_FILES:=LICENSE
-PKG_MAINTAINER:=Miguel Fuertes <hkfuertes@gmail.com>
+PKG_MAINTAINER:=Mike Kuznetsov <win4ectep@gmail.com>
 
 PKG_BUILD_PARALLEL:=1
 
