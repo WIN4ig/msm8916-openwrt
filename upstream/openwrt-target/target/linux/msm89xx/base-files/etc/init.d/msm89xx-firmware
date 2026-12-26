@@ -1,4 +1,5 @@
 #!/bin/sh /etc/rc.common
+# SPDX-License-Identifier: GPL-2.0-only
 # Publish /dev/disk/by-partlabel symlinks and, on first boot, extract the
 # factory modem/wireless firmware out of the read-only modem and persist
 # partitions into /lib/firmware.  Runs before rmtfs so the modem can load.
@@ -36,7 +37,7 @@ make_partlabel_links() {
 	done
 }
 
-# copy_fw <dst_dir> <src>...
+# copy_fw <dst_dir> <src>... ; sets copied=1 when at least one file landed.
 copy_fw() {
 	local dst="$1" f
 	shift
@@ -44,13 +45,13 @@ copy_fw() {
 	mkdir -p "$dst"
 	for f in "$@"; do
 		[ -f "$f" ] || continue
-		cp -f "$f" "$dst/" 2>/dev/null
+		cp -f "$f" "$dst/" 2>/dev/null && copied=1
 	done
 }
 
 extract_firmware() {
 	local mnt=/tmp/fw-extract
-	local dev
+	local dev copied=0
 
 	mkdir -p "$mnt"
 
@@ -71,7 +72,9 @@ extract_firmware() {
 	fi
 
 	rmdir "$mnt" 2>/dev/null
-	: > "$MARKER"
+	# Only latch the marker once something was really copied, so a transient
+	# mount failure retries on the next boot instead of disabling extraction.
+	[ "$copied" = "1" ] && : > "$MARKER"
 	sync
 }
 
