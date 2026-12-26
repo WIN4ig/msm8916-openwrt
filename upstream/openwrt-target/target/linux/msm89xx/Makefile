@@ -8,7 +8,7 @@ BOARDNAME:=Qualcomm Snapdragon 410/615 (MSM89xx)
 FEATURES:=ext4 usb usbgadget gpio fpu rootfs-part boot-part squashfs ramdisk
 SUBTARGETS:=msm8916
 
-KERNEL_PATCHVER:=6.12
+KERNEL_PATCHVER:=6.18
 KERNELNAME:=Image
 
 include $(INCLUDE_DIR)/target.mk

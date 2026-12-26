@@ -1,4 +1,4 @@
-name: Stage 1 OpenWrt 25.12.7 Upstream Build
+name: Stage 2 OpenWrt main (6.18) Upstream Build
 
 on:
   workflow_dispatch:
@@ -13,17 +13,17 @@ on:
       openwrt_ref:
         description: 'OpenWrt git ref (tag/branch/commit)'
         type: string
-        default: v25.12.7
+        default: main
       refresh_kconfig:
-        description: 'Run kernel_oldconfig and export refreshed config-6.12'
+        description: 'Run kernel_oldconfig and export refreshed config-6.18'
         type: boolean
         default: false
   push:
     branches:
-      - upstream/stage1-25.12.7
+      - upstream/stage2-main-6.18
     paths:
       - 'upstream/**'
-      - '.github/workflows/stage1-openwrt-25.12.7.yml'
+      - '.github/workflows/stage2-openwrt-main-6.18.yml'
 
 jobs:
   upstream-gates:
@@ -31,9 +31,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Check kernel config-6.12
+      - name: Check kernel config-6.18
         run: |
-          cfg="upstream/openwrt-target/target/linux/msm89xx/config-6.12"
+          cfg="upstream/openwrt-target/target/linux/msm89xx/config-6.18"
           test -f "$cfg"
           if grep -nE '(=m$|^CONFIG_CGROUP|^CONFIG_WWAN|^CONFIG_CFG80211|^CONFIG_MAC80211|^CONFIG_WCN36XX|^CONFIG_QCOM_WCNSS_CTRL=y)' "$cfg"; then
             echo "ERROR: Forbidden kconfig symbol found in $cfg"
@@ -98,13 +98,13 @@ jobs:
           done < <(find upstream/openwrt-target/ -type f \( -name '*.dts' -o -name '*.dtsi' \) -print0)
           exit "$dts_fail"
 
-  build-stage1:
+  build-stage2:
     needs: upstream-gates
     runs-on: ubuntu-24.04
     timeout-minutes: 180
     env:
       PROFILE: ${{ inputs.profile || 'minimal' }}
-      OPENWRT_REF: ${{ inputs.openwrt_ref || 'v25.12.7' }}
+      OPENWRT_REF: ${{ inputs.openwrt_ref || 'main' }}
       REFRESH_KCONFIG: ${{ inputs.refresh_kconfig || false }}
     steps:
       - uses: actions/checkout@v4
@@ -141,10 +141,11 @@ jobs:
           path: |
             openwrt/dl
             openwrt/.ccache
-          key: openwrt-stage1-${{ env.OPENWRT_REF }}-${{ env.PROFILE }}-${{ github.run_id }}
+          key: openwrt-stage2-${{ env.OPENWRT_REF }}-${{ env.PROFILE }}-${{ github.run_id }}
           restore-keys: |
-            openwrt-stage1-${{ env.OPENWRT_REF }}-${{ env.PROFILE }}-
-            openwrt-stage1-${{ env.OPENWRT_REF }}-
+            openwrt-stage2-${{ env.OPENWRT_REF }}-${{ env.PROFILE }}-
+            openwrt-stage2-${{ env.OPENWRT_REF }}-
+            openwrt-stage1-v25.12.7-
 
       - name: Update and install feeds
         working-directory: openwrt
@@ -168,17 +169,22 @@ jobs:
           make tools/install -j"$(nproc)" || make tools/install -j1 V=s
           make toolchain/install -j"$(nproc)" || make toolchain/install -j1 V=s
 
-      - name: Prepare kernel patches and refresh config-6.12
+      - name: Prepare kernel 6.18 patches and refresh config-6.18
         working-directory: openwrt
         run: |
           make target/linux/prepare V=s
           timeout 300 bash -c 'yes "" | make kernel_oldconfig CONFIG_TARGET=target' || true
-          mkdir -p "$GITHUB_WORKSPACE/refreshed-config-6.12"
-          cp target/linux/msm89xx/config-6.12 "$GITHUB_WORKSPACE/refreshed-config-6.12/config-6.12"
-          diff -u "$GITHUB_WORKSPACE/upstream/openwrt-target/target/linux/msm89xx/config-6.12" \
-            target/linux/msm89xx/config-6.12 > "$GITHUB_WORKSPACE/refreshed-config-6.12/config-6.12.diff" || true
+          mkdir -p "$GITHUB_WORKSPACE/refreshed-config-6.18"
+          cp target/linux/msm89xx/config-6.18 "$GITHUB_WORKSPACE/refreshed-config-6.18/config-6.18"
+          diff -u "$GITHUB_WORKSPACE/upstream/openwrt-target/target/linux/msm89xx/config-6.18" \
+            target/linux/msm89xx/config-6.18 > "$GITHUB_WORKSPACE/refreshed-config-6.18/config-6.18.diff" || true
 
-      - name: Build Stage 1 image
+      - name: Prepare mac80211 wcn36xx patches (backports-7.2)
+        working-directory: openwrt
+        run: |
+          make package/kernel/mac80211/prepare V=s
+
+      - name: Build Stage 2 image
         working-directory: openwrt
         run: |
           make -j"$(nproc)" || make -j1 V=s
@@ -190,14 +196,14 @@ jobs:
           path: |
             openwrt/dl
             openwrt/.ccache
-          key: openwrt-stage1-${{ env.OPENWRT_REF }}-${{ env.PROFILE }}-${{ github.run_id }}
+          key: openwrt-stage2-${{ env.OPENWRT_REF }}-${{ env.PROFILE }}-${{ github.run_id }}
 
-      - name: Upload refreshed config-6.12 artifact
+      - name: Upload refreshed config-6.18 artifact
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: refreshed-config-6.12-${{ env.PROFILE }}
-          path: refreshed-config-6.12/
+          name: refreshed-config-6.18-${{ env.PROFILE }}
+          path: refreshed-config-6.18/
           if-no-files-found: warn
 
       - name: Print built artifacts & ccache stats
@@ -205,9 +211,9 @@ jobs:
           ls -lh openwrt/bin/targets/msm89xx/msm8916/ || true
           CCACHE_DIR=openwrt/.ccache ccache -s || true
 
-      - name: Upload Stage 1 build artifacts
+      - name: Upload Stage 2 build artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: stage1-${{ env.OPENWRT_REF }}-ufi003-${{ env.PROFILE }}
+          name: stage2-${{ env.OPENWRT_REF }}-ufi003-${{ env.PROFILE }}
           path: openwrt/bin/targets/msm89xx/msm8916/*
           if-no-files-found: error
