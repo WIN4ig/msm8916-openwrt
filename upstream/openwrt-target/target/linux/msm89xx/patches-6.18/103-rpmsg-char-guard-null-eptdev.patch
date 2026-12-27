@@ -1,3 +1,4 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Akbar <akbar.npj@protonmail.com>
 Subject: [PATCH] rpmsg: char: guard against NULL eptdev on teardown
 

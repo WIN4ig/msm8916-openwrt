@@ -3,13 +3,12 @@
 include $(TOPDIR)/rules.mk
 
 PKG_NAME:=rmtfs
-PKG_VERSION:=1.0
+PKG_VERSION:=1.3
 PKG_RELEASE:=1
 
-PKG_SOURCE_PROTO:=git
-PKG_SOURCE_URL:=https://github.com/linux-msm/rmtfs.git
-PKG_SOURCE_VERSION:=586372e575f5cc1a7cbb170219ab6df98f394cae
-PKG_MIRROR_HASH:=c18b710165bcf6b62b101126ee9db2e63655bb83461eafec65e8fd6d771d961e
+PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION).tar.gz
+PKG_SOURCE_URL:=https://codeload.github.com/linux-msm/rmtfs/tar.gz/v$(PKG_VERSION)?
+PKG_HASH:=4b6c398806a1046e2256a685d592833de0f37b7245b8adc4797e1791f0e117ee
 
 PKG_LICENSE:=BSD-3-Clause
 PKG_LICENSE_FILES:=LICENSE
@@ -30,7 +29,7 @@ define Package/rmtfs
   SECTION:=utils
   CATEGORY:=Utilities
   TITLE:=Qualcomm Remote Filesystem service daemon
-  DEPENDS:=+libqrtr +qrtr-utils +libudev-zero
+  DEPENDS:=+libqrtr +libudev-zero
 endef
 
 define Package/rmtfs/description

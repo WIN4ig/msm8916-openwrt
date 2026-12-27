@@ -1,3 +1,4 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Akbar <akbar.npj@protonmail.com>
 Subject: [PATCH] wifi: wcn36xx: fix NULL deref in the RX survey path
 

@@ -1,3 +1,4 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: atlr-engineering <atlr@atlr-engineering.com>
 Subject: [PATCH v4 2/3] wifi: wcn36xx: Do not enforce interrupt trigger type
 

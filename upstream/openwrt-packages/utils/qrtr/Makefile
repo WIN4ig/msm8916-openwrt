@@ -3,13 +3,12 @@
 include $(TOPDIR)/rules.mk
 
 PKG_NAME:=qrtr
-PKG_VERSION:=1.1
+PKG_VERSION:=1.2
 PKG_RELEASE:=1
 
-PKG_SOURCE_PROTO:=git
-PKG_SOURCE_URL:=https://github.com/linux-msm/qrtr.git
-PKG_SOURCE_VERSION:=5923eea97377f4a3ed9121b358fd919e3659db7b
-PKG_MIRROR_HASH:=5deb6034b873620099d7a456b274835f59b6f48af3871a8b67ea59ff7c9c72e8
+PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION).tar.gz
+PKG_SOURCE_URL:=https://codeload.github.com/linux-msm/qrtr/tar.gz/v$(PKG_VERSION)?
+PKG_HASH:=7a82bf80246fe71287b13c66c0466208822e8337fcd4aaf302eee6c5fcb48a52
 
 PKG_LICENSE:=BSD-3-Clause
 PKG_LICENSE_FILES:=LICENSE
@@ -23,7 +22,7 @@ include $(INCLUDE_DIR)/meson.mk
 
 MESON_ARGS += \
 	-Ddefault_library=shared \
-	-Dqrtr-ns=enabled \
+	-Dqrtr-ns=disabled \
 	-Dsystemd-service=disabled
 
 define Package/libqrtr
@@ -36,7 +35,7 @@ define Package/qrtr-utils
   SECTION:=utils
   CATEGORY:=Utilities
   DEPENDS:=+libqrtr
-  TITLE:=Qualcomm IPC Router tools and nameservice daemon
+  TITLE:=Qualcomm IPC Router userspace utilities
 endef
 
 define Build/InstallDev
@@ -53,11 +52,8 @@ endef
 
 define Package/qrtr-utils/install
 	$(INSTALL_DIR) $(1)/usr/bin
-	$(INSTALL_BIN) $(PKG_INSTALL_DIR)/usr/bin/qrtr-ns $(1)/usr/bin/
 	$(INSTALL_BIN) $(PKG_INSTALL_DIR)/usr/bin/qrtr-lookup $(1)/usr/bin/
 	$(INSTALL_BIN) $(PKG_INSTALL_DIR)/usr/bin/qrtr-cfg $(1)/usr/bin/
-	$(INSTALL_DIR) $(1)/etc/init.d
-	$(INSTALL_BIN) ./files/qrtrns.init $(1)/etc/init.d/qrtrns
 endef
 
 $(eval $(call BuildPackage,libqrtr))

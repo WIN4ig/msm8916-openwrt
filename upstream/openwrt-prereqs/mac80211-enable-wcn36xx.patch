@@ -1,14 +1,14 @@
-From: OpenWrt MSM89xx Maintainers <openwrt-devel@lists.openwrt.org>
-Subject: [PATCH] mac80211: enable kmod-wcn36xx for Qualcomm MSM89xx SoCs
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Mike Kuznetsov <win4ectep@gmail.com>
+Subject: [PATCH] mac80211: enable kmod-wcn36xx for MSM89xx SoCs
 
 Add the Qualcomm Atheros WCN3620/3660/3680 (wcn36xx) driver package to
 package/kernel/mac80211/ath.mk and expose TARGET_msm89xx in
 KernelPackage/ath DEPENDS so MSM89xx targets can build kmod-wcn36xx.
 
-Signed-off-by: Akbar <akbar.npj@protonmail.com>
+Signed-off-by: Mike Kuznetsov <win4ectep@gmail.com>
 ---
 diff --git a/package/kernel/mac80211/ath.mk b/package/kernel/mac80211/ath.mk
-index 9adb891..21e99d1 100644
 --- a/package/kernel/mac80211/ath.mk
 +++ b/package/kernel/mac80211/ath.mk
 @@ -1,6 +1,6 @@
@@ -19,7 +19,7 @@ index 9adb891..21e99d1 100644
  
  PKG_CONFIG_DEPENDS += \
  	CONFIG_PACKAGE_ATH_DEBUG \
-@@ -26,7 +26,8 @@ ifdef CONFIG_PACKAGE_MAC80211_DEBUGFS
+@@ -26,6 +26,7 @@
  	CARL9170_DEBUGFS \
  	ATH5K_DEBUG \
  	ATH6KL_DEBUG \
@@ -28,16 +28,16 @@ index 9adb891..21e99d1 100644
 +	WCN36XX_DEBUGFS
  endif
  
- ifdef CONFIG_PACKAGE_MAC80211_TRACING
-@@ -51,6 +52,7 @@ config-$(call config_package,ath9k-common) += ATH9K_COMMON
- config-$(call config_package,owl-loader) += ATH9K_PCI_NO_EEPROM
- config-$(CONFIG_TARGET_ath79) += ATH9K_AHB
- config-$(CONFIG_TARGET_ipq40xx) += ATH10K_AHB
-+config-$(CONFIG_TARGET_msm89xx) += WCN36XX
- config-$(CONFIG_PCI) += ATH9K_PCI
- config-$(CONFIG_ATH_USER_REGD) += ATH_USER_REGD ATH_REG_DYNAMIC_USER_REG_HINTS
- config-$(CONFIG_ATH9K_HWRNG) += ATH9K_HWRNG
-@@ -142,7 +144,7 @@ endef
+@@ -79,7 +80,8 @@
+ config-$(call config_package,carl9170) += CARL9170
+ config-$(call config_package,ar5523) += AR5523
+ 
+ config-$(call config_package,wil6210) += WIL6210
++config-$(call config_package,wcn36xx) += WCN36XX
+ 
+ define KernelPackage/ath/config
+   if PACKAGE_kmod-ath
+@@ -142,7 +144,7 @@
  define KernelPackage/ath
    $(call KernelPackage/mac80211/Default)
    TITLE:=Atheros common driver part
@@ -46,7 +46,11 @@ index 9adb891..21e99d1 100644
    FILES:=$(PKG_BUILD_DIR)/drivers/net/wireless/ath/ath.ko
    MENU:=1
  endef
-@@ -429,3 +431,17 @@ define KernelPackage/wil6210
+@@ -427,7 +429,21 @@
+ define KernelPackage/wil6210
+   $(call KernelPackage/mac80211/Default)
+   TITLE:=QCA/Wilocity 60g WiFi card wil6210 support
+   DEPENDS+= @PCI_SUPPORT +kmod-mac80211 +wil6210-firmware
    FILES:=$(PKG_BUILD_DIR)/drivers/net/wireless/ath/wil6210/wil6210.ko
    AUTOLOAD:=$(call AutoProbe,wil6210)
  endef
@@ -55,7 +59,7 @@ index 9adb891..21e99d1 100644
 +  $(call KernelPackage/mac80211/Default)
 +  TITLE:=Qualcomm Atheros WCN3620/3660/3680 support
 +  URL:=https://wireless.wiki.kernel.org/en/users/drivers/wcn36xx
-+  DEPENDS+= @TARGET_msm89xx +kmod-ath +kmod-qcom-rproc-wcnss
++  DEPENDS+= @TARGET_msm89xx +kmod-ath
 +  FILES:=$(PKG_BUILD_DIR)/drivers/net/wireless/ath/wcn36xx/wcn36xx.ko
 +  AUTOLOAD:=$(call AutoProbe,wcn36xx)
 +endef

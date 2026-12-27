@@ -1,3 +1,4 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Shitalkumar Gandhi <shitalkumar.gandhi@cambiumnetworks.com>
 Subject: [PATCH ath-next v2] wifi: wcn36xx: validate HAL message length in rx callback
 
