@@ -77,6 +77,7 @@ jobs:
           CONFIG_PACKAGE_kmod-nft-tproxy=m
           CONFIG_PACKAGE_kmod-nf-conntrack-netlink=m
           CONFIG_PACKAGE_kmod-tun=m
+          CONFIG_PACKAGE_kmod-wireguard=m
           CONFIG_PACKAGE_kmod-amneziawg=m
           CONFIG_PACKAGE_amneziawg-tools=m
           CONFIG_PACKAGE_luci-proto-amneziawg=m
@@ -96,7 +97,7 @@ jobs:
           cp -v openwrt/bin/targets/qualcommsd/msm8916/*thwc_ufi003* dist/base/
           cp -v openwrt/bin/targets/qualcommsd/msm8916/packages/kernel-*.apk dist/base/
           find openwrt/bin -type f \( -name 'kmod-nft-tproxy-*.apk' -o -name 'kmod-nf-tproxy-*.apk' -o -name 'kmod-nf-conntrack-netlink-*.apk' -o -name 'kmod-tun-*.apk' \) -exec cp -v {} dist/podkop-kmods/ \;
-          find openwrt/bin -type f \( -name '*amneziawg*.apk' -o -name 'kmod-udptunnel4-*.apk' -o -name 'kmod-udptunnel6-*.apk' -o -name 'kmod-crypto-lib-chacha20-*.apk' -o -name 'kmod-crypto-lib-poly1305-*.apk' -o -name 'kmod-crypto-lib-chacha20poly1305-*.apk' -o -name 'kmod-crypto-lib-curve25519-*.apk' \) -exec cp -v {} dist/amneziawg-apks/ \;
+          find openwrt/bin -type f \( -name '*amneziawg*.apk' -o -name 'kmod-udptunnel4-*.apk' -o -name 'kmod-udptunnel6-*.apk' -o -name 'kmod-crypto-lib-chacha20-*.apk' -o -name 'kmod-crypto-lib-poly1305-*.apk' -o -name 'kmod-crypto-lib-chacha20poly1305-*.apk' -o -name 'kmod-crypto-lib-curve25519-*.apk' -o -name 'kmod-crypto-kpp-*.apk' \) -exec cp -v {} dist/amneziawg-apks/ \;
 
           for d in dist/base dist/podkop-kmods dist/amneziawg-apks; do
             if [ -z "$(ls -A "$d")" ]; then
