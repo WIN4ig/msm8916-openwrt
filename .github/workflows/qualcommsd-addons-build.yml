@@ -1,0 +1,140 @@
+name: qualcommsd UFI-003 Addons (Podkop + AmneziaWG)
+
+"on":
+  workflow_dispatch:
+    inputs:
+      openwrt_repo:
+        description: "OpenWrt repo (owner/name)"
+        default: "WIN4ig/openwrt"
+      openwrt_ref:
+        description: "OpenWrt branch"
+        default: "qualcommsd-ufi003"
+      awg_ref:
+        description: "awg-openwrt branch"
+        default: "master"
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    env:
+      OPENWRT_REPO: ${{ inputs.openwrt_repo }}
+      OPENWRT_REF: ${{ inputs.openwrt_ref }}
+      AWG_REF: ${{ inputs.awg_ref }}
+    steps:
+      - name: Free runner disk space
+        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL && df -h
+
+      - name: Install OpenWrt build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential clang flex bison g++ gawk gettext git \
+            libncurses-dev libssl-dev python3-setuptools python3-cryptography rsync swig \
+            unzip zlib1g-dev file wget quilt device-tree-compiler mkbootimg ccache zstd
+
+      # Cloned before cache restore so the cached paths never pre-create openwrt/
+      - name: Clone repositories
+        run: |
+          git clone --depth 1 --branch "$OPENWRT_REF" "https://github.com/${OPENWRT_REPO}.git" openwrt
+          git clone --depth 1 --branch "$AWG_REF" https://github.com/Slava-Shchipunov/awg-openwrt.git awg-openwrt
+
+      - name: Restore build cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            openwrt/dl
+            openwrt/staging_dir/host
+            openwrt/staging_dir/toolchain-*
+            openwrt/.ccache
+          key: qualcommsd-addons-${{ env.OPENWRT_REF }}
+          restore-keys: qualcommsd-addons-
+
+      - name: Update feeds and inject AmneziaWG
+        working-directory: openwrt
+        run: |
+          ./scripts/feeds update -a && ./scripts/feeds install -a
+          mkdir -p package/awg
+          cp -a ../awg-openwrt/kmod-amneziawg ../awg-openwrt/amneziawg-tools ../awg-openwrt/luci-proto-amneziawg package/awg/
+          rm -rf tmp/.packageinfo tmp/info
+
+      - name: Configure .config
+        working-directory: openwrt
+        run: |
+          cat > .config <<'EOF'
+          CONFIG_TARGET_qualcommsd=y
+          CONFIG_TARGET_qualcommsd_msm8916=y
+          CONFIG_TARGET_qualcommsd_msm8916_DEVICE_thwc_ufi003=y
+          CONFIG_DEVEL=y
+          CONFIG_CCACHE=y
+          CONFIG_LUCI_LANG_ru=y
+          CONFIG_PACKAGE_luci=y
+          CONFIG_PACKAGE_luci-proto-qmi=y
+          CONFIG_PACKAGE_luci-i18n-base-ru=y
+          CONFIG_PACKAGE_luci-i18n-firewall-ru=y
+          CONFIG_PACKAGE_luci-i18n-package-manager-ru=y
+          CONFIG_PACKAGE_coreutils-stty=y
+          CONFIG_PACKAGE_sms-tool=y
+          CONFIG_PACKAGE_kmod-nft-tproxy=m
+          CONFIG_PACKAGE_kmod-nf-conntrack-netlink=m
+          CONFIG_PACKAGE_kmod-tun=m
+          CONFIG_PACKAGE_kmod-amneziawg=m
+          CONFIG_PACKAGE_amneziawg-tools=m
+          CONFIG_PACKAGE_luci-proto-amneziawg=m
+          CONFIG_PACKAGE_luci-i18n-amneziawg-ru=m
+          EOF
+          make defconfig
+
+      - name: Build
+        working-directory: openwrt
+        run: |
+          make download -j"$(nproc)"
+          make -j"$(nproc)" || make -j1 V=sc
+
+      - name: Collect artifacts
+        run: |
+          mkdir -p dist/base dist/podkop-kmods dist/amneziawg-apks
+          cp -v openwrt/bin/targets/qualcommsd/msm8916/*thwc_ufi003* dist/base/
+          cp -v openwrt/bin/targets/qualcommsd/msm8916/packages/kernel-*.apk dist/base/
+          find openwrt/bin -type f \( -name 'kmod-nft-tproxy-*.apk' -o -name 'kmod-nf-tproxy-*.apk' -o -name 'kmod-nf-conntrack-netlink-*.apk' -o -name 'kmod-tun-*.apk' \) -exec cp -v {} dist/podkop-kmods/ \;
+          find openwrt/bin -type f \( -name '*amneziawg*.apk' -o -name 'kmod-udptunnel4-*.apk' -o -name 'kmod-udptunnel6-*.apk' -o -name 'kmod-crypto-lib-chacha20-*.apk' -o -name 'kmod-crypto-lib-poly1305-*.apk' -o -name 'kmod-crypto-lib-chacha20poly1305-*.apk' -o -name 'kmod-crypto-lib-curve25519-*.apk' \) -exec cp -v {} dist/amneziawg-apks/ \;
+
+          for d in dist/base dist/podkop-kmods dist/amneziawg-apks; do
+            if [ -z "$(ls -A "$d")" ]; then
+              echo "ERROR: $d is empty"
+              exit 1
+            fi
+            (cd "$d" && find . -maxdepth 1 -type f ! -name 'sha256sums*' -printf '%f\n' | sort | xargs -r sha256sum > sha256sums.txt)
+            echo "--- $d/sha256sums.txt ---"
+            cat "$d/sha256sums.txt"
+          done
+
+          echo "=== kernel .vermagic ==="
+          find openwrt -name '.vermagic' -type f 2>/dev/null | while read -r f; do echo "$f: $(cat "$f")"; done
+          echo "=== amneziawg.ko vermagic ==="
+          find openwrt -name 'amneziawg.ko' -type f 2>/dev/null | while read -r ko; do
+            echo "$ko: $(modinfo -F vermagic "$ko" 2>/dev/null || strings "$ko" | grep -m1 'vermagic=')"
+          done
+
+      - name: Upload base image
+        uses: actions/upload-artifact@v4
+        with:
+          name: qualcommsd-ufi003-modular-base
+          path: dist/base
+          retention-days: 7
+          if-no-files-found: error
+
+      - name: Upload Podkop kmods
+        uses: actions/upload-artifact@v4
+        with:
+          name: qualcommsd-podkop-kmods
+          path: dist/podkop-kmods
+          retention-days: 7
+          if-no-files-found: error
+
+      - name: Upload AmneziaWG apks
+        uses: actions/upload-artifact@v4
+        with:
+          name: qualcommsd-amneziawg-apks
+          path: dist/amneziawg-apks
+          retention-days: 7
+          if-no-files-found: error
