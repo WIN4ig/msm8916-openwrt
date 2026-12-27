@@ -1,0 +1,95 @@
+name: qualcommsd UFI-003 Build
+
+on:
+  workflow_dispatch:
+    inputs:
+      openwrt_repo:
+        description: 'OpenWrt repo (owner/name)'
+        type: string
+        default: 'WIN4ig/openwrt'
+      openwrt_ref:
+        description: 'OpenWrt git ref (tag/branch/commit)'
+        type: string
+        default: 'qualcommsd-ufi003'
+      profile:
+        description: 'Build profile'
+        type: choice
+        options:
+          - minimal
+          - luci
+        default: minimal
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    env:
+      OPENWRT_REPO: ${{ inputs.openwrt_repo }}
+      OPENWRT_REF: ${{ inputs.openwrt_ref }}
+      PROFILE: ${{ inputs.profile }}
+
+    steps:
+      - name: Free runner disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+          df -h
+
+      - name: Install OpenWrt build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            build-essential clang flex bison g++ gawk gettext git \
+            libncurses-dev libssl-dev python3-setuptools python3-cryptography rsync swig \
+            unzip zlib1g-dev file wget quilt device-tree-compiler mkbootimg ccache zstd
+
+      - name: Clone OpenWrt
+        run: |
+          git clone --depth 1 --branch "$OPENWRT_REF" "https://github.com/${OPENWRT_REPO}.git" openwrt
+
+      - name: Update and install feeds
+        working-directory: openwrt
+        run: |
+          ./scripts/feeds update -a
+          ./scripts/feeds install -a
+
+      - name: Configure target
+        working-directory: openwrt
+        run: |
+          cat > .config <<'EOF'
+          CONFIG_TARGET_qualcommsd=y
+          CONFIG_TARGET_qualcommsd_msm8916=y
+          CONFIG_TARGET_qualcommsd_msm8916_DEVICE_thwc_ufi003=y
+          CONFIG_DEVEL=y
+          CONFIG_CCACHE=y
+          EOF
+          if [ "$PROFILE" = "luci" ]; then
+            cat >> .config <<'EOF'
+          CONFIG_PACKAGE_luci=y
+          CONFIG_PACKAGE_luci-proto-qmi=y
+          EOF
+          fi
+          make defconfig
+
+      - name: Build image
+        working-directory: openwrt
+        run: |
+          make download -j"$(nproc)"
+          make -j"$(nproc)" || make -j1 V=sc
+
+      - name: Verify artifacts and generate checksums
+        working-directory: openwrt/bin/targets/qualcommsd/msm8916
+        run: |
+          for p in '*-thwc_ufi003-edl.tar.gz' '*-thwc_ufi003-squashfs-boot.itb' \
+                   '*-thwc_ufi003-squashfs-rootfs.img' '*-thwc_ufi003-squashfs-sysupgrade.bin'; do
+            ls $p >/dev/null 2>&1 || { echo "ERROR: missing artifact $p"; exit 1; }
+          done
+          find . -maxdepth 1 -type f ! -name sha256sums.txt -exec sha256sum {} + | sort -k2 > sha256sums.txt
+          ls -lh
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: qualcommsd-ufi003-${{ env.PROFILE }}
+          path: openwrt/bin/targets/qualcommsd/msm8916/
+          retention-days: 7
+          if-no-files-found: error
