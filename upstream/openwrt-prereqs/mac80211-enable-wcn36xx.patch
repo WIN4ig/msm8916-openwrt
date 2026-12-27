@@ -59,7 +59,7 @@ diff --git a/package/kernel/mac80211/ath.mk b/package/kernel/mac80211/ath.mk
 +  $(call KernelPackage/mac80211/Default)
 +  TITLE:=Qualcomm Atheros WCN3620/3660/3680 support
 +  URL:=https://wireless.wiki.kernel.org/en/users/drivers/wcn36xx
-+  DEPENDS+= @TARGET_msm89xx +kmod-ath
++  DEPENDS+= @TARGET_msm89xx +kmod-ath +kmod-qcom-rproc-wcnss
 +  FILES:=$(PKG_BUILD_DIR)/drivers/net/wireless/ath/wcn36xx/wcn36xx.ko
 +  AUTOLOAD:=$(call AutoProbe,wcn36xx)
 +endef
